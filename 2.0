@@ -1,0 +1,185 @@
+import tkinter as tk
+from tkinter import filedialog, font, Menu
+import os
+
+root = tk.Tk()
+root.title("MyNote")
+root.geometry("900x600")
+
+# ================= VARIÁVEIS =================
+current_file = None
+
+# ================= FUNÇÕES =================
+def salvar_como(event=None):
+    global current_file
+    file = filedialog.asksaveasfilename(defaultextension=".txt",
+                                        filetypes=[("Arquivos de Texto", "*.txt")])
+    if file:
+        with open(file, "w", encoding="utf-8") as f:
+            f.write(text.get("1.0", tk.END))
+        current_file = file
+
+def importar_txt(event=None):
+    global current_file
+    file = filedialog.askopenfilename(filetypes=[("Arquivos de Texto", "*.txt")])
+    if file:
+        with open(file, "r", encoding="utf-8") as f:
+            conteudo = f.read()
+        text.delete("1.0", tk.END)
+        text.insert(tk.END, conteudo)
+        current_file = file
+
+def excluir_texto(event=None):
+    text.delete("1.0", tk.END)
+
+def sair(event=None):
+    root.destroy()
+
+def negrito(event=None):
+    try:
+        sel = text.tag_ranges(tk.SEL)
+        if sel:
+            text.tag_add("bold", sel[0], sel[1])
+    except:
+        pass
+
+def italico(event=None):
+    try:
+        sel = text.tag_ranges(tk.SEL)
+        if sel:
+            text.tag_add("italic", sel[0], sel[1])
+    except:
+        pass
+
+def sublinhado(event=None):
+    try:
+        sel = text.tag_ranges(tk.SEL)
+        if sel:
+            text.tag_add("underline", sel[0], sel[1])
+    except:
+        pass
+
+def atualizar_linhas(event=None):
+    linhas = text.get("1.0", tk.END).split("\n")
+    linha_num.config(state="normal")
+    linha_num.delete("1.0", tk.END)
+    for i in range(1, len(linhas)):
+        linha_num.insert(tk.END, f"{i}\n")
+    linha_num.config(state="disabled")
+
+# ==== POLÍTICAS E CRÉDITOS ====
+def mostrar_politica_uso():
+    popup = tk.Toplevel(root)
+    popup.title("Política de Uso")
+    popup.geometry("500x400")
+    texto = tk.Text(popup, wrap="word")
+    texto.pack(fill="both", expand=True)
+    texto.insert("1.0", 
+        "📜 Política de Uso\n\n"
+        "1. Este aplicativo deve ser utilizado apenas para fins pessoais.\n"
+        "2. É proibido utilizar para armazenar conteúdos ilegais.\n"
+        "3. O desenvolvedor não se responsabiliza por perdas de dados.\n"
+        "4. O usuário concorda em usar de forma ética e responsável.\n"
+    )
+    texto.config(state="disabled")
+
+def mostrar_politica_privacidade():
+    popup = tk.Toplevel(root)
+    popup.title("Política de Privacidade")
+    popup.geometry("500x400")
+    texto = tk.Text(popup, wrap="word")
+    texto.pack(fill="both", expand=True)
+    texto.insert("1.0", 
+        "🔒 Política de Privacidade\n\n"
+        "1. Nenhum dado pessoal é coletado por este aplicativo.\n"
+        "2. Os arquivos criados ficam apenas no seu computador.\n"
+        "3. Não há envio de informações para terceiros.\n"
+        "4. A sua privacidade está totalmente preservada.\n"
+    )
+    texto.config(state="disabled")
+
+def mostrar_creditos():
+    popup = tk.Toplevel(root)
+    popup.title("Créditos")
+    popup.geometry("400x300")
+    texto = tk.Text(popup, wrap="word")
+    texto.pack(fill="both", expand=True)
+    texto.insert("1.0", 
+        "👨‍💻 Créditos\n\n"
+        "Aplicativo: MyNote\n"
+        "Versão: 1.0\n\n"
+        "Desenvolvido por: Vicente Cisotto Bajay\n"
+        "Bibliotecas usadas: Tkinter (interface gráfica)\n"
+    )
+    texto.config(state="disabled")
+
+# ================= MENU =================
+menubar = Menu(root, tearoff=0)
+root.config(menu=menubar)
+
+# --- Arquivo ---
+menu_arquivo = Menu(menubar, tearoff=0)
+menubar.add_cascade(label="Arquivo", menu=menu_arquivo)
+menu_arquivo.add_command(label="Salvar como .txt", command=salvar_como, accelerator="Ctrl+S")
+menu_arquivo.add_command(label="Importar .txt", command=importar_txt, accelerator="Ctrl+O")
+menu_arquivo.add_command(label="Excluir texto", command=excluir_texto, accelerator="Ctrl+Del")
+menu_arquivo.add_separator()
+menu_arquivo.add_command(label="Sair", command=sair, accelerator="Ctrl+Q")
+
+# --- Formatação ---
+menu_formatacao = Menu(menubar, tearoff=0)
+menubar.add_cascade(label="Formatação", menu=menu_formatacao)
+menu_formatacao.add_command(label="Negrito", command=negrito, accelerator="Ctrl+B")
+menu_formatacao.add_command(label="Itálico", command=italico, accelerator="Ctrl+I")
+menu_formatacao.add_command(label="Sublinhado", command=sublinhado, accelerator="Ctrl+U")
+
+# --- Políticas e Créditos ---
+menu_politicas = Menu(menubar, tearoff=0)
+menubar.add_cascade(label="Políticas", menu=menu_politicas)
+menu_politicas.add_command(label="Política de Uso", command=mostrar_politica_uso)
+menu_politicas.add_command(label="Política de Privacidade", command=mostrar_politica_privacidade)
+menu_politicas.add_command(label="Créditos", command=mostrar_creditos)
+
+# ================= TEXTO =================
+frame = tk.Frame(root)
+frame.pack(fill="both", expand=True)
+
+linha_num = tk.Text(frame, width=4, padx=4, takefocus=0, border=0,
+                    background="lightgray", state="disabled")
+linha_num.pack(side="left", fill="y")
+
+text = tk.Text(frame, undo=True, wrap="word", bg="white", fg="black", insertbackground="black")
+text.pack(fill="both", expand=True, side="left")
+
+scroll = tk.Scrollbar(frame, command=text.yview)
+scroll.pack(side="right", fill="y")
+text.config(yscrollcommand=scroll.set)
+
+# ================= FORMATOS =================
+fonte = font.Font(text, text.cget("font"))
+bold_font = fonte.copy(); bold_font.configure(weight="bold")
+italic_font = fonte.copy(); italic_font.configure(slant="italic")
+underline_font = fonte.copy(); underline_font.configure(underline=1)
+
+text.tag_configure("bold", font=bold_font)
+text.tag_configure("italic", font=italic_font)
+text.tag_configure("underline", font=underline_font)
+
+# ================= EVENTOS =================
+text.bind("<KeyRelease>", atualizar_linhas)
+
+# Atalhos
+root.bind("<Control-s>", salvar_como)
+root.bind("<Control-o>", importar_txt)
+root.bind("<Control-Delete>", excluir_texto)
+root.bind("<Control-b>", negrito)
+root.bind("<Control-i>", italico)
+root.bind("<Control-u>", sublinhado)
+root.bind("<Control-q>", sair)
+
+# ================= INICIALIZA =================
+atualizar_linhas()
+root.mainloop()
+
+
+root.mainloop()
